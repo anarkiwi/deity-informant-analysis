@@ -351,7 +351,17 @@ pub fn solve<'py>(
     Ok((run.inn, run.exit, steps))
 }
 
+mod copies;
+mod image;
+mod ranges;
+mod smc;
+mod vsa;
 #[pymodule]
 fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    m.add_function(wrap_pyfunction!(copies::places, m)?)?;
+    m.add_function(wrap_pyfunction!(vsa::resolve_fresh, m)?)?;
+    m.add_submodule(&ranges::module(m.py())?)?;
+    m.add_class::<smc::NativeSmc>()?;
+    m.add_class::<image::Image>()?;
     m.add_function(wrap_pyfunction!(solve, m)?)
 }

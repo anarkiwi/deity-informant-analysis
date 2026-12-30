@@ -83,6 +83,12 @@ class Bits(_Base):
     bottom, top = 0, -1
 
     @staticmethod
+    def of(mask):
+        """Pack a finite Boolean mask, least significant element first."""
+        packed = np.packbits(np.asarray(mask, bool), bitorder="little")
+        return int.from_bytes(packed.tobytes(), "little")
+
+    @staticmethod
     def join(a, b):
         """Union."""
         return a | b
@@ -142,8 +148,7 @@ class ByteSet(Bits):
         bits = np.asarray(mask, bool)
         if bits.shape != (256,):
             raise ValueError("expected a 256-element mask")
-        packed = np.packbits(bits, bitorder="little")
-        return int.from_bytes(packed.tobytes(), "little")
+        return Bits.of(bits)
 
     @classmethod
     def array(cls, s):

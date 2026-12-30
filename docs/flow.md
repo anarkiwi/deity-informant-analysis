@@ -35,3 +35,29 @@ Run the same snapshot tool with separate interpreters containing the reference p
 "$CANDIDATE/bin/python" tools/flow_snapshot.py candidate.json
 cmp reference.json candidate.json
 ```
+
+## NMOS queries
+
+Install `deity-informant-analysis[nmos]` for the CPU graph builder in
+`flow.graph`, register and operand roles in `flow.semantics`, byte-set
+execution in `vsa`, frontier and unreachable-edge queries in `frontier`
+and full-byte index bounds in `ranges`. Index analysis preserves sparse
+membership independently of the discovery solver. A1's generic solver and
+domains can be used without installing a CPU package. Rust applications
+enable `nmos` to include the specialized adapter.
+
+## Whole-program discovery
+
+The Rust entry point is `nmos::discovery::analysis::discover`. The NMOS
+module owns the fixpoint linking reachable variants, writes to instruction
+bytes, transfer targets, induction and value-set propagation. The host supplies
+entry states, volatile ranges, banks and scoped observations. Keep the graph
+and mutated access summaries together when passing them to planning. Invalidate
+memoized results on changes in inputs or mappings. Field-only refinements
+reuse identical VSA inputs within a single session. Layout, lifting and
+execution policy remain with the host.
+
+The generic known-bit meet reports incompatible facts as an empty
+intersection. During NMOS transfer, a replaced register interval can
+invalidate previously tracked bits. Keep the refined interval when those
+bits conflict, and intersect when they remain compatible.
