@@ -8,3 +8,9 @@ Josh Bailey and contributors, Apache License 2.0.
 
 This distribution separates generic analysis from instruction decoding,
 CPU registers, memory layout and solver precision policy.
+
+The optional NMOS query adapter, graph projection, frontier, index ranges,
+value-set transfers and associated tests and tools are adapted from the
+cloudchaymber revision above (cloudchaymber/flow, vsa, ranges.py, kept.py,
+frontier.py and crates/cloudchaymber-{flow,sem,py,ranges}). The adapter uses
+the shared worklist and CPU provider.

@@ -2,7 +2,7 @@
 
 [package]
 name = "deity-informant-analysis"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "Generic dataflow analysis and integer domains"
 license = "Apache-2.0"
@@ -13,9 +13,11 @@ include = ["/src/**", "/tests/*.rs", "/LICENSE", "/NOTICE", "/README.md", "/docs
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
+di-pcode = { package = "deity-informant-6502", git = "https://github.com/anarkiwi/deity-informant-6502", tag = "v0.1.0", optional = true }
 rustc-hash = "2"
 deity-informant-ir = { git = "https://github.com/anarkiwi/deity-informant-ir", tag = "v0.1.0" }
 pyo3 = { version = "0.30", optional = true, features = ["abi3-py312"] }
 
 [features]
-python = ["dep:pyo3"]
+nmos = ["dep:di-pcode"]
+python = ["nmos", "dep:pyo3"]

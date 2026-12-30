@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "deity-informant-analysis"
-version = "0.1.0"
+version = "0.2.0"
 description = "Generic dataflow analysis and integer domains"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -14,7 +14,8 @@ classifiers = ["Operating System :: POSIX :: Linux", "Programming Language :: Ru
 dependencies = ["numpy>=2", "networkx>=3", "deity-informant-ir==0.1.0"]
 
 [project.optional-dependencies]
-dev = ["pytest", "pytest-xdist", "pytest-cov", "pytest-timeout", "black", "pylint", "maturin>=1.9,<2", "pysayme>=0.17", "tqdm"]
+nmos = ["deity-informant-6502>=0.2.0,<0.3"]
+dev = ["jennings>=0.58", "deity-informant-6502>=0.2.0,<0.3", "pytest", "pytest-xdist", "pytest-cov", "pytest-timeout", "black", "pylint", "maturin>=1.9,<2", "pysayme>=0.17", "tqdm"]
 
 [project.urls]
 Repository = "https://github.com/anarkiwi/deity-informant-analysis"

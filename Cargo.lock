@@ -3,9 +3,18 @@
 version = 4
 
 [[package]]
-name = "deity-informant-analysis"
+name = "deity-informant-6502"
 version = "0.1.0"
+source = "git+https://github.com/anarkiwi/deity-informant-6502?tag=v0.1.0#488671a98acaa3b7408cf5df8814b7cc1cc1822b"
 dependencies = [
+ "deity-informant-ir",
+]
+
+[[package]]
+name = "deity-informant-analysis"
+version = "0.2.0"
+dependencies = [
+ "deity-informant-6502",
  "deity-informant-ir",
  "pyo3",
  "rustc-hash",

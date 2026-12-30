@@ -35,3 +35,13 @@ Run the same snapshot tool with separate interpreters containing the reference p
 "$CANDIDATE/bin/python" tools/flow_snapshot.py candidate.json
 cmp reference.json candidate.json
 ```
+
+## NMOS queries
+
+Install `deity-informant-analysis[nmos]` for the CPU graph builder in
+`flow.graph`, register and operand roles in `flow.semantics`, byte-set
+execution in `vsa`, frontier and unreachable-edge queries in `frontier`
+and full-byte index bounds in `ranges`. Index analysis preserves sparse
+membership independently of the discovery solver. A1's generic solver and
+domains can be used without installing a CPU package. Rust applications
+enable `nmos` to include the specialized adapter.

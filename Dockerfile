@@ -25,7 +25,7 @@ COPY tests tests
 COPY docs docs
 COPY README.md NOTICE LICENSE ./
 RUN cargo fmt --all --check && cargo clippy --all-targets --features python --locked -- -D warnings \
-    && cargo test --locked && maturin build --locked --out /dist -i python \
+    && cargo test --locked --features nmos && maturin build --locked --out /dist -i python \
     && maturin sdist --out /dist
 FROM base AS test
 COPY --from=build /dist /dist
