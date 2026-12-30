@@ -16,9 +16,9 @@ impl From<Iv> for Kb {
 }
 
 impl Kb {
-    /// Combine facts about the same value on a feasible path.
+    /// A refined interval supersedes stale bits when their intersection is empty.
     pub(super) fn constrained(self, other: Self) -> Self {
-        self.meet(other).expect("consistent facts")
+        self.meet(other).unwrap_or(other)
     }
 }
 
@@ -73,6 +73,14 @@ mod tests {
     use super::*;
     use crate::nmos::discovery::analysis::TOP_ENV;
     use di_pcode::{reg, Template};
+
+    #[test]
+    fn refined_interval_supersedes_inconsistent_register_bits() {
+        let stale = Kb::exact(1);
+        let refined = Kb::from(Iv { lo: 4, hi: 7 });
+        assert_eq!(stale.constrained(refined), refined);
+        assert_eq!(Kb::exact(6).constrained(refined), Kb::exact(6));
+    }
 
     fn run(code: &[u8], env: Env, kb: [Kb; 3]) -> [Option<Kb>; 3] {
         let t = Template::of(code[0]);

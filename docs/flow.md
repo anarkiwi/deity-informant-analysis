@@ -56,3 +56,8 @@ and mutated access summaries together when passing them to planning. Invalidate
 memoized results on changes in inputs or mappings. Field-only refinements
 reuse identical VSA inputs within a single session. Layout, lifting and
 execution policy remain with the host.
+
+The generic known-bit meet reports incompatible facts as an empty
+intersection. During NMOS transfer, a replaced register interval can
+invalidate previously tracked bits. Keep the refined interval when those
+bits conflict, and intersect when they remain compatible.
