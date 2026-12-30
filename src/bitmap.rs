@@ -4,7 +4,7 @@ use std::ops::RangeInclusive;
 
 /// A set of byte values, bit `v` for `v`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
-pub struct Bits([u64; 4]);
+pub struct Bits(pub(crate) [u64; 4]);
 
 impl FromIterator<u32> for Bits {
     fn from_iter<I: IntoIterator<Item = u32>>(vs: I) -> Bits {

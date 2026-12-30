@@ -13,11 +13,13 @@ include = ["/src/**", "/tests/*.rs", "/LICENSE", "/NOTICE", "/README.md", "/docs
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
-di-pcode = { package = "deity-informant-6502", git = "https://github.com/anarkiwi/deity-informant-6502", tag = "v0.1.0", optional = true }
+fixedbitset = { version = "0.5", optional = true }
+petgraph = { version = "0.8", default-features = false, features = ["graphmap", "std"], optional = true }
+di-pcode = { package = "deity-informant-6502", git = "https://github.com/anarkiwi/deity-informant-6502", tag = "v0.2.0", optional = true }
 rustc-hash = "2"
 deity-informant-ir = { git = "https://github.com/anarkiwi/deity-informant-ir", tag = "v0.1.0" }
 pyo3 = { version = "0.30", optional = true, features = ["abi3-py312"] }
 
 [features]
-nmos = ["dep:di-pcode"]
+nmos = ["dep:di-pcode","dep:fixedbitset","dep:petgraph"]
 python = ["nmos", "dep:pyo3"]

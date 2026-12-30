@@ -14,3 +14,8 @@ value-set transfers and associated tests and tools are adapted from the
 cloudchaymber revision above (cloudchaymber/flow, vsa, ranges.py, kept.py,
 frontier.py and crates/cloudchaymber-{flow,sem,py,ranges}). The adapter uses
 the shared worklist and CPU provider.
+
+NMOS discovery, mutation tracking, value-set analysis, dispatch, induction,
+banking, access and extent models, and their Rust tests are adapted from
+crates/di-lift/src at the deity-informant revision above. They use shared
+known-bit operations, exact byte sets, the worklist and the NMOS provider.
