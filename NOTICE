@@ -1,0 +1,10 @@
+Deity Informant Analysis
+
+Worklist, solver bindings, graph traversal, Python domains and tests adapted
+from https://github.com/anarkiwi/cloudchaymber at ff8ab7a3dfc23bf61ca68920e889735657150ef2.
+Byte bitmaps and known-bit transfer adapted from
+https://github.com/anarkiwi/deity-informant at 0931275775916bd81e7ba684d51366145f2dfe55.
+Josh Bailey and contributors, Apache License 2.0.
+
+This distribution separates generic analysis from instruction decoding,
+CPU registers, memory layout and solver precision policy.

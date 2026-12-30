@@ -1,0 +1,72 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "deity-informant-analysis"
+version = "0.1.0"
+description = "Generic dataflow analysis and integer domains"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+classifiers = ["Operating System :: POSIX :: Linux", "Programming Language :: Rust"]
+dependencies = ["numpy>=2", "networkx>=3", "deity-informant-ir==0.1.0"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-xdist", "pytest-cov", "pytest-timeout", "black", "pylint", "maturin>=1.9,<2", "pysayme>=0.17", "tqdm"]
+
+[project.urls]
+Repository = "https://github.com/anarkiwi/deity-informant-analysis"
+
+[tool.maturin]
+module-name = "deity_informant_analysis._native"
+python-source = "."
+features = ["python", "pyo3/extension-module"]
+include = [{path = "tools/*.py", format = "sdist"}, {path = "tests/*.py", format = "sdist"}]
+
+[tool.pytest.ini_options]
+timeout = 60
+timeout_method = "thread"
+
+[tool.coverage.run]
+source = ["deity_informant_analysis"]
+
+[tool.black]
+line-length = 100
+
+[tool.pylint.main]
+extension-pkg-allow-list = ["deity_informant_analysis._native"]
+
+[tool.pylint.format]
+max-line-length = 100
+
+[tool.pylint."messages control"]
+disable = [
+    "missing-module-docstring",
+    "missing-class-docstring",
+    "missing-function-docstring",
+    "too-few-public-methods",
+    "too-many-locals",
+    "too-many-branches",
+    "too-many-statements",
+    "too-many-return-statements",
+    "invalid-name",
+    "consider-using-f-string",
+    "too-many-instance-attributes",
+    "too-many-arguments",
+    "too-many-positional-arguments",
+    "too-many-lines",
+    "too-many-public-methods",
+    "protected-access",
+    "unused-argument",
+    "duplicate-code",
+]
+
+# Code here must not duplicate code its dependencies already export (pysayme).
+[tool.pysayme]
+roots = ["deity_informant_analysis", "tests", "tools"]
+behaviour = true
+strict-roots = true
+strict-reasons = true
+vectorize = true
