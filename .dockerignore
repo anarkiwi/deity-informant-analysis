@@ -1,0 +1,14 @@
+*
+!Cargo.*
+!LICENSE
+!NOTICE
+!README.md
+!pyproject.toml
+!src/
+!docs/
+!tools/
+!tests/
+!deity_informant_analysis/
+**/__pycache__/
+**/*.pyc
+**/*.so
