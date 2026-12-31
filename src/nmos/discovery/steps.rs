@@ -8,7 +8,7 @@
 //! loads or stores where they record no such access ([`crate::nmos::discovery::Opts::ran_accesses`]).
 
 use crate::nmos::discovery::addressing::is_stack_op;
-use crate::nmos::discovery::analysis::{absint, Entry, TOP_ENV};
+use crate::nmos::discovery::analysis::{absint_opcode, Entry, TOP_ENV};
 use di_pcode::{ind_hi, CtrlKind, Template};
 use fixedbitset::FixedBitSet;
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -59,7 +59,7 @@ fn accesses(
     let t = Template::of(op);
     let mut acc = Vec::new();
     if !is_stack_op(op) && matches!(t.ctrl, CtrlKind::Next) {
-        absint(t.ops(), b, &mut TOP_ENV.clone(), &mut acc);
+        absint_opcode(op, b, &mut TOP_ENV.clone(), &mut acc);
     }
     acc.into_iter().filter(|a| !a.dummy).map(move |a| {
         let xs = at.get(&(pc, a.store)).into_iter().flatten().copied();

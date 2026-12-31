@@ -1,7 +1,7 @@
 //! Interval evaluation of P-Code and memory accesses.
 
 use crate::nmos::discovery::ir::mask;
-use di_pcode::{Op, Opc, Slot, Space, Vn};
+use di_pcode::{sem, Op, Opc, Slot, Space, Template, Vn};
 
 /// An unsigned interval of a value.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
@@ -273,6 +273,39 @@ enum Tag {
     Near(Ptr),
 }
 
+/// Abstractly execute a template with its cached bus-only flags.
+pub fn absint_opcode(op: u8, b: [Option<u8>; 2], env: &mut Env, acc: &mut Vec<Access>) {
+    opcode_ranges(op, byte_ivs(b), env, acc, &|_| None)
+}
+
+pub(crate) fn opcode_known(
+    op: u8,
+    b: [Option<u8>; 2],
+    env: &mut Env,
+    acc: &mut Vec<Access>,
+    known: &dyn Fn(u32) -> Option<u8>,
+) {
+    let load = |a: Iv| a.value().and_then(known).map(|x| Iv::exact(x as u32));
+    opcode_ranges(op, byte_ivs(b), env, acc, &load)
+}
+
+pub(crate) fn opcode_ranges(
+    op: u8,
+    bi: [Iv; 2],
+    env: &mut Env,
+    acc: &mut Vec<Access>,
+    load: &dyn Fn(Iv) -> Option<Iv>,
+) {
+    execute(
+        Template::of(op).ops(),
+        sem::bus_slots(op),
+        bi,
+        env,
+        acc,
+        load,
+    )
+}
+
 /// Abstractly execute `ops` from `env` with operand bytes `b` (`None` for cells); the
 /// memory accesses in op order.
 pub fn absint(ops: &[Op], b: [Option<u8>; 2], env: &mut Env, acc: &mut Vec<Access>) {
@@ -300,10 +333,20 @@ pub fn absint_ranges(
     acc: &mut Vec<Access>,
     load: &dyn Fn(Iv) -> Option<Iv>,
 ) {
+    execute(ops, &sem::bus_only(ops), bi, env, acc, load)
+}
+
+fn execute(
+    ops: &[Op],
+    bus: &[bool],
+    bi: [Iv; 2],
+    env: &mut Env,
+    acc: &mut Vec<Access>,
+    load: &dyn Fn(Iv) -> Option<Iv>,
+) {
     let mut uniq = [Iv::full(4); di_pcode::UNIQUE_SIZE];
     let mut tag = [Tag::No; di_pcode::UNIQUE_SIZE];
-    let mut loaded: Vec<(Vn, Vn)> = Vec::new();
-    for op in ops {
+    for (op, &bus_only) in ops.iter().zip(bus) {
         let tg = |v: Vn| match v.space() {
             Space::Unique => tag[v.off() as usize],
             _ => Tag::No,
@@ -355,7 +398,7 @@ pub fn absint_ranges(
                     addr: a,
                     val: y,
                     dummy: false,
-                    back: loaded.contains(&(op.ins[0], op.ins[1])),
+                    back: bus_only,
                     defd: false,
                     above: false,
                     ptr,
@@ -365,12 +408,11 @@ pub fn absint_ranges(
                 continue;
             }
             Opc::Load => {
-                loaded.push((op.ins[0], op.out));
                 acc.push(Access {
                     store: false,
                     addr: a,
                     val: Iv::full(1),
-                    dummy: op.out.is_none(),
+                    dummy: bus_only,
                     back: false,
                     defd: false,
                     above: false,

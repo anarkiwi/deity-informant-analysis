@@ -4,15 +4,15 @@ version = 4
 
 [[package]]
 name = "deity-informant-6502"
-version = "0.2.0"
-source = "git+https://github.com/anarkiwi/deity-informant-6502?tag=v0.2.0#7c1b731ff158eabbc123559977a5b6d3c5d544b6"
+version = "0.2.1"
+source = "git+https://github.com/anarkiwi/deity-informant-6502?tag=v0.2.1#a51ddd142d3f498295153a50feee752106ee6eb2"
 dependencies = [
  "deity-informant-ir",
 ]
 
 [[package]]
 name = "deity-informant-analysis"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "deity-informant-6502",
  "deity-informant-ir",

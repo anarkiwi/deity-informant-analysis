@@ -5,7 +5,9 @@ use super::cells::cell_values;
 use super::objects::Sets;
 use super::Store;
 use crate::nmos::discovery::addressing::{address, index_reg, reads, stored_reg, zpy};
-use crate::nmos::discovery::analysis::{absint, operand_bytes, Access, Iv, Var, Vars, TOP_ENV};
+use crate::nmos::discovery::analysis::{
+    absint_opcode, operand_bytes, Access, Iv, Var, Vars, TOP_ENV,
+};
 use crate::nmos::discovery::vsa::Code;
 use di_pcode::{reg, Template};
 use fixedbitset::FixedBitSet;
@@ -39,7 +41,6 @@ fn var_stores(
     bs: &[[Option<u8>; 2]],
 ) -> Vec<Store> {
     let base = sets.merged.get(&pc).map_or(TOP_ENV, |s| s.env);
-    let t = Template::of(v.op);
     let mut acc = Vec::new();
     let mut found: FxHashMap<usize, Seen> = v
         .acc
@@ -67,7 +68,7 @@ fn var_stores(
         for k in 0..n {
             let mut env = index_env(base, &idx, k);
             acc.clear();
-            absint(t.ops(), b, &mut env, &mut acc);
+            absint_opcode(v.op, b, &mut env, &mut acc);
             for (i, a) in acc.iter().enumerate().filter(|a| a.1.store) {
                 let (addrs, vals) = found.get_mut(&i).unwrap();
                 match (a.addr.value(), addrs.as_mut()) {
@@ -139,7 +140,7 @@ pub(crate) fn indexed_loads(
                 let mut env = base;
                 env[r] = Iv::exact(x as u32);
                 acc.clear();
-                absint(t.ops(), b, &mut env, &mut acc);
+                absint_opcode(v.op, b, &mut env, &mut acc);
                 for (i, a) in acc.iter().enumerate().filter(|a| loads(a.1)) {
                     if let Some(x) = a.addr.value() {
                         found.entry(i).or_default().insert(x as u16);

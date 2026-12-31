@@ -2,16 +2,18 @@
 
 use super::objects::Sets;
 use crate::nmos::discovery::addressing::{writes, zpy};
-use crate::nmos::discovery::analysis::{absint, operand_bytes, Access, Flow, Iv, Tg, Var, TOP_ENV};
+use crate::nmos::discovery::analysis::{
+    absint_opcode, operand_bytes, Access, Flow, Iv, Tg, Var, TOP_ENV,
+};
 use crate::nmos::discovery::vsa::{Code, NOREG};
 use di_pcode::{reg, Template};
 use fixedbitset::FixedBitSet;
 use rustc_hash::{FxHashMap, FxHashSet};
 use std::collections::BTreeSet;
 
-/// The accesses of template `t` (operand bytes `b`) with the index registers zero but for
+/// The accesses of opcode `op` (operand bytes `b`) with the index registers zero but for
 /// `set`'s register, which holds its interval.
-pub fn indexed(t: &Template, b: [Option<u8>; 2], set: Option<(usize, Iv)>) -> Vec<Access> {
+pub fn indexed(op: u8, b: [Option<u8>; 2], set: Option<(usize, Iv)>) -> Vec<Access> {
     let mut env = TOP_ENV;
     env[reg::X] = Iv::exact(0);
     env[reg::Y] = Iv::exact(0);
@@ -19,7 +21,7 @@ pub fn indexed(t: &Template, b: [Option<u8>; 2], set: Option<(usize, Iv)>) -> Ve
         env[r] = v;
     }
     let mut acc = Vec::new();
-    absint(t.ops(), b, &mut env, &mut acc);
+    absint_opcode(op, b, &mut env, &mut acc);
     acc
 }
 
@@ -81,7 +83,7 @@ pub(crate) fn load_addr(code: &Code, pc: u16, op: u8, r: u8, x: u8) -> Option<u1
     let t = Template::of(op);
     let b = operand_bytes(code.img, code.cells, pc, t.len);
     let set = (r != NOREG).then_some((r as usize, Iv::exact(x as u32)));
-    let acc = indexed(t, b, set);
+    let acc = indexed(op, b, set);
     let [l] = acc.iter().filter(|a| !a.dummy).collect::<Vec<_>>()[..] else {
         return None;
     };
@@ -159,7 +161,7 @@ pub(crate) fn vectors(
                     .filter(|&i| b[i as usize].is_none())
                     .map(|i| pc + i + 1),
             );
-            absint(t.ops(), b, &mut env, &mut acc);
+            absint_opcode(var.op, b, &mut env, &mut acc);
             if let Some(q) = zpy(var.op, b) {
                 v.extend([q as u16, q.wrapping_add(1) as u16]);
             }

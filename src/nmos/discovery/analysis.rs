@@ -22,9 +22,10 @@ use self::inputs::indexed_writes;
 pub use self::inputs::{observed, pointer_pairs, stored, Hold, Input};
 pub use self::intervals::indexed;
 pub use self::intervals::{
-    absint, absint_known, absint_ranges, byte_ivs, iv_op, slot_iv, slot_range, zones, Access, Env,
-    Iv, Ptr, PAGE1, PAGE1_IV, TOP_ENV,
+    absint, absint_known, absint_opcode, absint_ranges, byte_ivs, iv_op, slot_iv, slot_range,
+    zones, Access, Env, Iv, Ptr, PAGE1, PAGE1_IV, TOP_ENV,
 };
+pub(crate) use self::intervals::{opcode_known, opcode_ranges};
 use self::returns::{carried, After};
 
 /// An entry point and optional live-in register values (`lift()` register index, values),
@@ -704,8 +705,8 @@ impl Fixpoint<'_> {
                         continue;
                     }
                     let mut acc = Vec::new();
-                    absint(
-                        t.ops(),
+                    absint_opcode(
+                        o[0],
                         [Some(o[1]), Some(o[2])],
                         &mut TOP_ENV.clone(),
                         &mut acc,
@@ -955,6 +956,37 @@ mod tests {
         use crate::nmos::discovery::addressing::writes;
         assert!(writes(0x69, c) && writes(0xe6, z) && !writes(0xe6, c));
         assert!(!writes(0x85, c) && !writes(0x85, z) && writes(0x18, c));
+    }
+
+    #[test]
+    fn opcode_intervals_match_template_operations() {
+        for op in 0..=255 {
+            let b = [Some(255), None];
+            let mut env = TOP_ENV;
+            let mut acc = Vec::new();
+            absint_opcode(op, b, &mut env, &mut acc);
+            let mut reference = TOP_ENV;
+            let mut accesses = Vec::new();
+            absint(Template::of(op).ops(), b, &mut reference, &mut accesses);
+            assert_eq!((env, acc), (reference, accesses), "{op:02x}");
+        }
+    }
+
+    #[test]
+    fn a_final_store_of_the_loaded_byte_is_a_value_transfer() {
+        let ops = Template::of(0xe6).ops();
+        let last = ops
+            .iter()
+            .position(|o| o.opc == di_pcode::Opc::Store)
+            .unwrap();
+        let mut acc = Vec::new();
+        absint(
+            &ops[..=last],
+            [Some(0xfc), None],
+            &mut TOP_ENV.clone(),
+            &mut acc,
+        );
+        assert!(acc.last().is_some_and(|a| a.store && !a.back));
     }
 
     #[test]

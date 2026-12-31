@@ -8,7 +8,7 @@ import random
 import numpy as np
 import pytest
 from deity_informant_6502 import isa
-from deity_informant_6502.provider import Cpu
+from deity_informant_6502.provider import Cpu, semantics as provider_semantics
 from deity_informant_6502.vm import PcodeMPU, PcodeVM
 
 from deity_informant_analysis import _native
@@ -343,6 +343,46 @@ def test_every_output_that_moves_lists_the_input_that_moved_it(op):
             for loc, value in base.items():
                 if after.get(loc) != value:
                     assert source in deps.get(loc, {loc}), (loc, source, deps)
+
+
+@pytest.mark.parametrize("op", range(256))
+def test_bound_dependencies_match_native_bitsets(op):
+    """Compare bound symbols to the independent addressed flow in the native provider."""
+    native = provider_semantics(op)
+    registers = {name: index for index, name in isa.REGISTER_NAMES.items()}
+    loads = range(20, 20 + len(native["load_addr"]))
+    stores = range(16, 16 + len(native["store_addr"]))
+
+    def mask(inputs):
+        return sum(1 << registers.get(k, k) for k in inputs)
+
+    operands = {1: 16, 2: 17}
+    for addressed, key in ((False, "vals"), (True, "outs")):
+        defs, acc = semantics.instance(op, loads, stores, operands, addressed=addressed)
+        destinations = {**registers, "PC": 31}
+        assert {destinations.get(k, k): mask(v) for k, v in defs.items()} == dict(native[key])
+        if addressed:
+            assert [mask(v) for store, _, v, _ in acc if not store] == native["load_addr"]
+            assert [mask(v) for store, _, v, _ in acc if store] == native["store_addr"]
+
+
+@pytest.mark.parametrize(
+    "op, name, operand",
+    [
+        (0x69, "ADC", ("O", (1,))),
+        (0x71, "ADC", ("L", 2)),
+        (0xEB, "SBC", ("O", (1,))),
+        (0x73, "RRA", ("L", 2)),
+        (0xE7, "ISC", ("L", 0)),
+        (0x6B, "ARR", ("O", (1,))),
+    ],
+)
+def test_decimal_result_and_flags_share_the_operand(op, name, operand):
+    trees = semantics.expressions(op)
+    result = (name, ("r", "A"), operand, ("r", "C"))
+    assert trees["A"] == result
+    assert trees["C"] == ("carry", result)
+    assert trees["V"] == ("overflow", result)
 
 
 def test_instance_is_exact_on_a_few_instructions():

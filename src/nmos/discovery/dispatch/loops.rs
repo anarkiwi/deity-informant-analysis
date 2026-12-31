@@ -28,7 +28,8 @@ pub(super) fn run(
     konst: &dyn Fn(u32) -> Option<u8>,
     read: &mut Vec<u16>,
 ) -> Vec<Access> {
-    let t = Template::of(vars[&pc][0].op);
+    let op = vars[&pc][0].op;
+    let t = Template::of(op);
     let b = operand_bytes(code.img, code.cells, pc, t.len);
 
     let bi: [Iv; 2] = std::array::from_fn(|i| {
@@ -47,7 +48,7 @@ pub(super) fn run(
         Some(Iv::exact(v as u32))
     };
     let mut acc = Vec::new();
-    crate::nmos::discovery::analysis::absint_ranges(t.ops(), bi, env, &mut acc, &load);
+    crate::nmos::discovery::analysis::opcode_ranges(op, bi, env, &mut acc, &load);
     read.extend(seen.into_inner());
     for a in acc.iter().filter(|a| a.store) {
         match (a.addr.value(), a.val.value()) {
