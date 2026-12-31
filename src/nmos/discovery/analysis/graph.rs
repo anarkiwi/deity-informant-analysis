@@ -1,7 +1,7 @@
 //! The discovered graph, its access queries and guard requirements.
 
 use super::decode::operand_bytes;
-use super::intervals::{absint, Access, Iv, TOP_ENV};
+use super::intervals::{absint_opcode, Access, Iv, TOP_ENV};
 use di_pcode::{Opc, Space, Template, Vn};
 use fixedbitset::FixedBitSet;
 use rustc_hash::{FxHashMap, FxHashSet};
@@ -307,8 +307,8 @@ pub(super) fn guarded(g: &mut Graph) {
             let mut env = TOP_ENV;
             env[r as usize] = ok;
             acc.clear();
-            absint(
-                t.ops(),
+            absint_opcode(
+                v.op,
                 operand_bytes(&g.img, &g.cells, pc, t.len),
                 &mut env,
                 &mut acc,

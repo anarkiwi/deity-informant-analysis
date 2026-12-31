@@ -3,13 +3,13 @@
 //! An entry's inputs are its registers but those declared one value, the bytes it starts with
 //! that are not the program's (outside `loaded`, the host init's variables, the stack page
 //! above its SP) and every volatile read. The entry is run on the reference interpreter from
-//! the image while the interval interpreter ([`absint_known`]) follows each instruction with
+//! the image while the interval interpreter ([`opcode_known`]) follows each instruction with
 //! every input unknown: a register or byte it computes exactly is a function of the image
 //! alone. When every control transfer, every stack pointer and every store address of the run
 //! is exact up to the entry's return, the run is the only one the entry makes, whatever its
 //! inputs: every instruction it runs reads, on every run, the operand bytes it read there.
 
-use crate::nmos::discovery::analysis::{absint_known, Access, Entry, Iv};
+use crate::nmos::discovery::analysis::{opcode_known, Access, Entry, Iv};
 use di_pcode::{reg, Cpu, CtrlKind, Template};
 use fixedbitset::FixedBitSet;
 use rustc_hash::FxHashMap;
@@ -81,7 +81,7 @@ pub fn run(img: &[u8; 0x10000], entry: &Entry, sp: u8, input: &FixedBitSet) -> O
         }
         acc.clear();
         let known = |a: u32| at(a as u16);
-        absint_known(t.ops(), b, &mut env, &mut acc, &known);
+        opcode_known(op, b, &mut env, &mut acc, &known);
         cpu.step(&mut *mem).ok()?;
         // The stack pointer a transfer moves, the status `RTI` pulls (from decided bytes).
         if matches!(t.ctrl, CtrlKind::Jsr | CtrlKind::Rts | CtrlKind::Rti) {

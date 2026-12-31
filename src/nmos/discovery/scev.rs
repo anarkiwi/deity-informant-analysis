@@ -12,7 +12,7 @@
 //! constant bytes gives a trip bound: the most head visits per entry, found by evaluating that
 //! flag on each value the variable takes there.
 
-use crate::nmos::discovery::analysis::{absint_known, operand_bytes, Flow, Iv, Tg, Var};
+use crate::nmos::discovery::analysis::{opcode_known, operand_bytes, Flow, Iv, Tg, Var};
 use crate::nmos::discovery::vsa::{
     hull, meet, refine, shift, step, symbolic_in, Code, St, Sym, MEM, VAR,
 };
@@ -881,7 +881,7 @@ impl<'a> Loops<'a> {
                     k
                 }
             };
-            absint_known(tpl.ops(), b, &mut env, &mut Vec::new(), &known);
+            opcode_known(sv.op, b, &mut env, &mut Vec::new(), &known);
             *c = env[flag as usize]
                 .value()
                 .is_none_or(|fl| ((fl != 0) == (pol != 0)) == on_taken);

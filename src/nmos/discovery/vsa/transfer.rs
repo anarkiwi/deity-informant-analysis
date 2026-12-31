@@ -7,7 +7,7 @@ use super::expressions::{
 use super::memory::Code;
 use crate::nmos::discovery::addressing::{index_reg, stack_delta};
 use crate::nmos::discovery::analysis::{
-    absint_ranges, operand_bytes, Access, Entry, Env, Flow, Iv, Var,
+    opcode_ranges, operand_bytes, Access, Entry, Env, Flow, Iv, Var,
 };
 use crate::nmos::discovery::known;
 use crate::nmos::discovery::known::Kb;
@@ -43,7 +43,7 @@ pub(crate) fn step(code: &Code, pc: u16, v: &Var, st: &St, acc: &mut Vec<Access>
             .and_then(held)
             .or_else(|| code.load(pc, v.op, a, st))
     };
-    absint_ranges(ops, bi, &mut env, acc, &load);
+    opcode_ranges(v.op, bi, &mut env, acc, &load);
     let cur = code.ptr_addrs(pc, v.op, st).and_then(|c| c.hull());
     for a in acc.iter_mut() {
         if let Some(iv) = a.ptr.and_then(|p| st.pointed(p)) {

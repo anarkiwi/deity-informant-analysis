@@ -167,8 +167,8 @@ impl Objects {
         let mut first: FxHashMap<u16, u32> = FxHashMap::default();
         let mut reach: FxHashMap<u16, u32> = FxHashMap::default();
         let mut acc = Vec::new();
-        let at = |acc: &mut Vec<_>, t: &Template, b, r: Option<usize>, x: u32| {
-            *acc = indexed(t, b, r.map(|r| (r, Iv::exact(x))));
+        let at = |acc: &mut Vec<_>, op: u8, b, r: Option<usize>, x: u32| {
+            *acc = indexed(op, b, r.map(|r| (r, Iv::exact(x))));
         };
         for (&pc, vs) in vars {
             let env = merged.get(&pc).map_or(TOP_ENV, |s| s.env);
@@ -177,7 +177,7 @@ impl Objects {
                 let b = operand_bytes(code.img, code.cells, pc, t.len);
                 let r = index_reg(v.op);
                 let lo = r.map_or(0, |r| env[r].lo);
-                at(&mut acc, t, b, r, 0);
+                at(&mut acc, v.op, b, r, 0);
                 let base: Vec<Option<u32>> = acc
                     .iter()
                     .map(|a| a.addr.value().filter(|_| !a.dummy))
@@ -195,7 +195,7 @@ impl Objects {
                         *e = (*e).max(x + 1);
                     }
                 }
-                at(&mut acc, t, b, r, lo);
+                at(&mut acc, v.op, b, r, lo);
                 for (bs, a) in base.into_iter().zip(&acc) {
                     if let (Some(bs), Some(st)) = (bs, a.addr.value()) {
                         let e = first.entry(bs as u16).or_insert(st);
