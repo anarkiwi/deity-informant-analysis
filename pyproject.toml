@@ -4,14 +4,14 @@ build-backend = "maturin"
 
 [project]
 name = "deity-informant-analysis"
-version = "0.2.1"
+version = "0.2.2"
 description = "Generic dataflow analysis and integer domains"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 classifiers = ["Operating System :: POSIX :: Linux", "Programming Language :: Rust"]
-dependencies = ["numpy>=2", "networkx>=3", "deity-informant-ir==0.1.0"]
+dependencies = ["numpy>=2", "networkx>=3", "deity-informant-ir>=0.1,<0.2"]
 
 [project.optional-dependencies]
 nmos = ["deity-informant-6502>=0.2.1,<0.3"]
