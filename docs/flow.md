@@ -40,8 +40,10 @@ cmp reference.json candidate.json
 
 Install `deity-informant-analysis[nmos]` for the CPU graph builder in
 `flow.graph`, register and operand roles in `flow.semantics`, byte-set
-execution in `vsa`, frontier and unreachable-edge queries in `frontier`
-and full-byte index bounds in `ranges`. Index analysis preserves sparse
+execution in `vsa`, frontier and unreachable-edge queries in `frontier`,
+shared proofs in `kept` and full-byte index bounds in `ranges`. `pyproject.toml`
+lists these modules under `[tool.boundaries.extras]`. CI imports every other
+module from a wheel installed without extras. Index analysis preserves sparse
 membership independently of the discovery solver. A1's generic solver and
 domains can be used without installing a CPU package. Rust applications
 enable `nmos` to include the specialized adapter.

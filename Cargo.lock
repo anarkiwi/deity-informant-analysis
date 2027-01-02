@@ -12,7 +12,7 @@ dependencies = [
 
 [[package]]
 name = "deity-informant-analysis"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "deity-informant-6502",
  "deity-informant-ir",

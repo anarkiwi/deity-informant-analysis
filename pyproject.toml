@@ -4,18 +4,18 @@ build-backend = "maturin"
 
 [project]
 name = "deity-informant-analysis"
-version = "0.2.2"
+version = "0.2.3"
 description = "Generic dataflow analysis and integer domains"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 classifiers = ["Operating System :: POSIX :: Linux", "Programming Language :: Rust"]
-dependencies = ["numpy>=2", "networkx>=3", "deity-informant-ir>=0.1,<0.2"]
+dependencies = ["numpy>=2", "networkx>=3"]
 
 [project.optional-dependencies]
-nmos = ["deity-informant-6502>=0.2.1,<0.3"]
-dev = ["jennings>=0.58", "deity-informant-6502>=0.2.1,<0.3", "pytest", "pytest-xdist", "pytest-cov", "pytest-timeout", "black", "pylint", "maturin>=1.9,<2", "pysayme>=0.17", "tqdm"]
+nmos = ["deity-informant-6502>=0.2.1,<0.3", "tqdm"]
+dev = ["deity-informant-analysis[nmos]", "jennings>=0.58", "pytest", "pytest-xdist", "pytest-cov", "pytest-timeout", "black", "pylint", "maturin>=1.9,<2", "pysayme>=0.17", "deptry", "import-linter", "pyyaml"]
 
 [project.urls]
 Repository = "https://github.com/anarkiwi/deity-informant-analysis"
@@ -71,3 +71,48 @@ behaviour = true
 strict-roots = true
 strict-reasons = true
 vectorize = true
+
+[tool.importlinter]
+root_package = "deity_informant_analysis"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "The generic solver and domains know no CPU"
+type = "forbidden"
+source_modules = [
+    "deity_informant_analysis.graph",
+    "deity_informant_analysis.lattice",
+    "deity_informant_analysis.masks",
+    "deity_informant_analysis.solve",
+    "deity_informant_analysis.strided",
+]
+forbidden_modules = ["deity_informant_6502"]
+
+[[tool.importlinter.contracts]]
+name = "Analysis imports no lifter, evidence, memory layout, C emission or other provider"
+type = "forbidden"
+source_modules = ["deity_informant_analysis"]
+forbidden_modules = [
+    "deity_informant",
+    "deity_informant_6809",
+    "deity_informant_68000",
+    "deity_informant_emitc",
+    "deity_informant_evidence",
+    "deity_informant_memory",
+    "deity_informant_z80",
+    "deity_informant_zcode",
+    "deity_informant_zil",
+    "llvm_irbridge",
+]
+
+[tool.deptry]
+optional_dependencies_dev_groups = ["dev"]
+
+[tool.boundaries.extras]
+nmos = [
+    "deity_informant_analysis.flow",
+    "deity_informant_analysis.frontier",
+    "deity_informant_analysis.kept",
+    "deity_informant_analysis.ranges",
+    "deity_informant_analysis.vsa",
+]
