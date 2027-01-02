@@ -6,8 +6,8 @@ FROM python:${PYTHON_VERSION}-slim-trixie AS base
 ENV OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
 WORKDIR /src
 COPY pyproject.toml .
-RUN python -m venv /venv && python -c "import tomllib; p = tomllib.load(open('pyproject.toml', 'rb')); \
-print(*p['build-system']['requires'], *p['project']['dependencies'], *p['project']['optional-dependencies']['dev'], sep='\\n')" > /requirements.txt \
+RUN python -m venv /venv && python -c "import tomllib; b = tomllib.load(open('pyproject.toml', 'rb')); p = b['project']; \
+print(*b['build-system']['requires'], *p['dependencies'], *(r for extra in p['optional-dependencies'].values() for r in extra if not r.startswith(p['name'] + '[')), sep='\\n')" > /requirements.txt \
     && /venv/bin/pip install --no-cache-dir -r /requirements.txt
 ENV PATH="/venv/bin:${PATH}"
 
@@ -27,8 +27,15 @@ COPY README.md NOTICE LICENSE ./
 RUN cargo fmt --all --check && cargo clippy --all-targets --features python --locked -- -D warnings \
     && cargo test --locked --features nmos && maturin build --locked --out /dist -i python \
     && maturin sdist --out /dist
+FROM python:${PYTHON_VERSION}-slim-trixie AS bare
+WORKDIR /src
+COPY --from=build /dist /dist
+COPY pyproject.toml tools/bare_imports.py ./
+RUN pip install --no-cache-dir /dist/*.whl && pip check && python bare_imports.py > /bare.txt
+
 FROM base AS test
 COPY --from=build /dist /dist
+COPY --from=bare /bare.txt /bare.txt
 RUN pip install --no-index --no-deps /dist/*.whl
 COPY deity_informant_analysis deity_informant_analysis
 RUN cp /venv/lib/python*/site-packages/deity_informant_analysis/_native*.so deity_informant_analysis/

@@ -14,7 +14,16 @@ from .graph import operand
 from ..lattice import ByteSet
 from .semantics import of
 
-__all__ = ["CodeOnly", "Facts", "check", "held", "held_values", "operand_values", "stored_values"]
+__all__ = [
+    "INDEXED",
+    "CodeOnly",
+    "Facts",
+    "check",
+    "held",
+    "held_values",
+    "operand_values",
+    "stored_values",
+]
 
 #: The index register of each indexed mode (:data:`.isa.INDEX_REG` but ``(zp),Y``).
 INDEXED = {m: r for m, r in isa.INDEX_REG.items() if m != "indy"}
